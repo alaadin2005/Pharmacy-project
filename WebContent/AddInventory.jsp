@@ -44,7 +44,7 @@
 		String query="select p.pid,i.quantity,p.pname,p.manufacturer,p.mfg,p.exp,p.price from product p,inventory i where p.pid=i.pid and i.sid=?";
 		try{
 			Class.forName("com.mysql.jdbc.Driver");
-			conn=DriverManager.getConnection("jdbc:mysql://localhost:3306/drugdatabase","root","1234");
+			conn=DriverManager.getConnection("jdbc:mysql://"+System.getenv("DB_HOST")+":3306/drugdatabase?useSSL=false&allowPublicKeyRetrieval=true",System.getenv("DB_USER"),System.getenv("DB_PASSWORD"));
 			ps=conn.prepareStatement(query);
 			ps.setString(1,guid);
 			rs=ps.executeQuery();

@@ -20,7 +20,7 @@ PreparedStatement ps=null;
 String query="update inventory set quantity=quantity+? where sid=? and pid=?";
 try{
 	Class.forName("com.mysql.jdbc.Driver");
-	conn=DriverManager.getConnection("jdbc:mysql://localhost:3306/drugdatabase","root","1234");
+	conn=DriverManager.getConnection("jdbc:mysql://"+System.getenv("DB_HOST")+":3306/drugdatabase?useSSL=false&allowPublicKeyRetrieval=true",System.getenv("DB_USER"),System.getenv("DB_PASSWORD"));
 	ps=conn.prepareStatement(query);
 	ps.setInt(1,qt);
 	ps.setString(2,guid);

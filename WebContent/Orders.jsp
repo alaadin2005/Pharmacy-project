@@ -44,7 +44,7 @@
 	java.sql.Connection conn=null;
 		try{
 		Class.forName("com.mysql.jdbc.Driver");
-		conn=DriverManager.getConnection("jdbc:mysql://localhost:3306/drugdatabase","root","1234");
+		conn=DriverManager.getConnection("jdbc:mysql://"+System.getenv("DB_HOST")+":3306/drugdatabase?useSSL=false&allowPublicKeyRetrieval=true",System.getenv("DB_USER"),System.getenv("DB_PASSWORD"));
 		cs = conn.prepareCall("call getorders(?)");
 		cs.setString(1, gid);
 		rs = cs.executeQuery();

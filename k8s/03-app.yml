@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pharmacyapp
+  namespace: pharmacy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pharmacyapp
+  template:
+    metadata:
+      labels:
+        app: pharmacyapp
+    spec:
+      containers:
+      - name: pharmacyapp
+        image: alaadin2005/pharmacy-app:latest
+        env:
+        - name: DB_HOST
+          value: pharmacydb
+        - name: DB_USER
+          value: root
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pharmacy-secret
+              key: db-pass
+        ports:
+        - name: http
+          containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pharmacyapp
+  namespace: pharmacy
+spec:
+  type: LoadBalancer
+  selector:
+    app: pharmacyapp
+  ports:
+  - port: 80
+    targetPort: http

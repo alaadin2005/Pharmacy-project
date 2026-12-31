@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pharmacy-db-pv
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: pharmacy-manual
+  hostPath:
+    path: /mnt/data/pharmacy-mysql
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pharmacydb
+  namespace: pharmacy
+spec:
+  clusterIP: None
+  selector:
+    app: pharmacydb
+  ports:
+  - port: 3306
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pharmacydb
+  namespace: pharmacy
+spec:
+  serviceName: pharmacydb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pharmacydb
+  template:
+    metadata:
+      labels:
+        app: pharmacydb
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: worker-node02
+      containers:
+      - name: mysql
+        image: alaadin2005/pharmacy-db:latest
+        args: ["--lower-case-table-names=1"]
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pharmacy-secret
+              key: db-pass
+        ports:
+        - containerPort: 3306
+        readinessProbe:
+          exec:
+            command: ["sh", "-c", "mysqladmin ping -h127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\""]
+          initialDelaySeconds: 15
+          periodSeconds: 5
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/mysql
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: pharmacy-manual
+      resources:
+        requests:
+          storage: 5Gi

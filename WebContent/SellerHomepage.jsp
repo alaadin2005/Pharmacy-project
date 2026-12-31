@@ -44,7 +44,7 @@
 	String query="select sname,sid,address,phno from seller where sid=?";
 	try{
 		Class.forName("com.mysql.jdbc.Driver");
-		conn=DriverManager.getConnection("jdbc:mysql://localhost:3306/drugdatabase","root","1234");
+		conn=DriverManager.getConnection("jdbc:mysql://"+System.getenv("DB_HOST")+":3306/drugdatabase?useSSL=false&allowPublicKeyRetrieval=true",System.getenv("DB_USER"),System.getenv("DB_PASSWORD"));
 		ps=conn.prepareStatement(query);
 		ps.setString(1,guid);
 		rs=ps.executeQuery();

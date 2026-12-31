@@ -74,30 +74,10 @@ DELIMITER ;
 
 
 
-DELIMITER //
 CREATE TRIGGER inventorytrigger AFTER INSERT ON orders
 FOR EACH ROW
-begin
-
-DECLARE qnty int;
-DECLARE productid varchar(20);
-
-SELECT   pid INTO productid
-FROM      orders
-ORDER BY  oid DESC
-LIMIT     1;
-
-SELECT   quantity INTO qnty 
-FROM      orders
-ORDER BY  oid DESC
-LIMIT     1;
-
-UPDATE inventory
-SET quantity=quantity-qnty
-WHERE pid=productid;
-END//
-
-DELIMITER ;
+UPDATE inventory SET quantity = quantity - NEW.quantity
+WHERE pid = NEW.pid AND sid = NEW.sid;
 
 
 
